@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    #list {
+      list-style: none;
+      padding: 0;
+      width: 100%;
+      max-width: 400px;
+      margin-bottom: 20px;
+    }
+
+    li {
+      background: white;
+      margin: 8px 0;
+      padding: 10px 15px;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    li:hover {
+      transform: scale(1.02);
+    }
+
+    li.highlight {
+      background: #ffe066;
+      animation: glow 0.4s ease;
+    }
+
+    @keyframes glow {
+      from { background: #fff2a1; }
+      to { background: #ffe066; }
+    }
+
+    input {
+      width: 250px;
+      padding: 10px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    input:focus {
+      border-color: #4CAF50;
+    }
+
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      background-color: #4CAF50;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+    }
+
+    button:hover {
+      background-color: #45a049;
+      transform: translateY(-2px);
+    }
+
+    hr {
+      width: 100%;
+      max-width: 400px;
+      margin: 20px 0;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+
+  <ul id="list"></ul>
+
+  <div>
+    <input type="text" id="itemInput" placeholder="Add an item">
+    <button onclick="addItem()">Add</button>
+  </div>
+
+  <hr>
+
+  <div>
+    <button onclick="highlightAll()">Highlight All</button>
+    <button onclick="removeAll()">Remove All</button>
+  </div>
+
+  <script>
+    const list = document.getElementById("list");
+    const input = document.getElementById("itemInput");
+
+    // Add item
+    function addItem() {
+      const value = input.value.trim();
+      if (value === "") return;
+
+      const li = document.createElement("li");
+      li.textContent = value;
+
+      // toggle highlight on click
+      li.addEventListener("click", () => {
+        li.classList.toggle("highlight");
+      });
+
+      list.appendChild(li);
+      input.value = "";
+      input.focus();
+    }
+
+    // Add item with Enter key
+    input.addEventListener("keypress", e => {
+      if (e.key === "Enter") addItem();
+    });
+
+    // Highlight all items
+    function highlightAll() {
+      document.querySelectorAll("#list li").forEach(item => {
+        item.classList.add("highlight");
+      });
+    }
+
+    // Remove all items with confirmation
+    function removeAll() {
+      if (list.children.length === 0) return;
+      if (confirm("Are you sure you want to remove all items?")) {
+        list.innerHTML = "";
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kingvincent Espacio | Portfolio — Elegant Balance (All features)</title>
+  <link rel="icon" href="518412786_1854099118871573_5445406352778251007_n.jpg" type="image/jpg">
+  <meta name="color-scheme" content="light dark">
+  
+<link rel="stylesheet" href="style.css" />
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+
+</head>
+<body>
+  <!-- Voice Assistant Button -->
+<div id="voice-assistant" title="Click to talk">
+  <i class="fas fa-microphone"></i>
+</div>
+  
+  <!-- PRELOADER -->
+  <div id="preloader" aria-hidden="true"><div class="yin-yang" aria-hidden="true"></div></div>
+
+  <!-- NAV -->
+  <header>
+    <div class="nav-inner" role="navigation" aria-label="Main navigation">
+      <div class="brand" style="gap:10px">
+        <div class="logo-mark" aria-hidden="true">KE</div>
+        <div>
+          <h1 style="margin:0;font-size:0.95rem">Kingvincent Espacio</h1>
+          <div class="sub" style="margin-top:2px;font-size:0.75rem">C# Developer · Web Designer</div>
+        </div>
+      </div>
+
+      <nav aria-label="Site sections">
+        <ul>
+          <li><a href="#home" class="active">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#activities">Activities</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="top-cta" role="group" aria-label="Top actions">
+        <a class="btn-outline" href="Screenshot 2025-10-12 180133.png" target="_blank" rel="noopener">📄 CV</a>
+        <a class="btn-gold" href="#projects">View Work</a>
+
+        <div class="controls" role="group" aria-label="Theme and menu">
+          <button id="themeToggle" class="icon-btn" title="Toggle dark / light theme" aria-pressed="true">🌙</button>
+          <button id="menuToggle" class="icon-btn hamb" aria-expanded="false" title="Open menu" style="display:none">☰</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="home" class="hero" aria-labelledby="home-title">
+      <div class="hero-inner" role="region" aria-label="Hero">
+        <div class="hero-left">
+          <h2 id="home-title">Hello — I’m <strong style="color:var(--accent)">Kingvincent Espacio</strong></h2>
+          <p class="muted">I’m a student developer and designer who loves creating desktop and web applications with clean interfaces and engaging interactions. I blend code with creativity — from building C# applications and web systems to crafting thoughtful visuals and designs.</p>
+          <div class="cta-row">
+            <a class="btn-gold" href="#contact">Let’s Collaborate</a>
+            <a class="btn-outline" href="#projects">See Projects</a>
+          </div>
+          <div style="margin-top:18px;color:var(--muted);font-size:0.95rem">Based in Digos City, Philippines · Open to freelance & part-time</div>
+        </div>
+
+        <div class="avatar" title="Click to view profile images">
+          <img id="mainAvatar" src="kingg.jpg" alt="Avatar / Kingvincent" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="wrap" aria-labelledby="about-title">
+      <div class="grid">
+        <div class="card profile-card" id="profileCard" aria-label="Profile images (click to open gallery)">
+          <img src="484789204_1199408248519589_8934145981946392203_n.jpg" class="active" alt="profile 1" loading="lazy">
+          <img src="491937137_1222570909536656_8442866707755912361_n.jpg" alt="profile 2" loading="lazy">
+          <img src="492373357_1222570796203334_2381537301736379932_n.jpg" alt="profile 3" loading="lazy">
+        </div>
+
+        <div class="card about-text" id="about-text">
+          <h3 id="about-title">About Me</h3>
+          <p class="muted">I’m <strong>Kingvincent Espacio</strong>,
+             a student developer and web design enthusiast passionate about combining creativity and logic to craft engaging digital experiences.
+              I specialize in building desktop applications, responsive websites,
+             and visual designs with a strong focus on functionality, usability, and aesthetic quality.</p>
+
+          <div class="info-grid" style="margin-top:18px">
+            <div class="info-item">
+              <strong>Contact</strong>
+              <div class="muted" style="margin-top:8px">Digos City, Philippines · kingvincentespacio18@gmail.com · +63 970 2455 937</div>
+            </div>
+            <div class="info-item">
+              <strong>Experience</strong>
+              <div class="muted" style="margin-top:8px">Desktop apps (C# / WinForms), Web (HTML/CSS/JS/PHP), Database (MySQL)</div>
+            </div>
+            <div class="info-item">
+              <strong>Education</strong>
+              <div class="muted" style="margin-top:8px">BSIT — Davao Del Sur State College · Expected 2027</div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;display:flex;gap:12px">
+            <a class="btn-outline" href="Screenshot 2025-10-12 180133.png" target="_blank" rel="noopener">📄 View CV</a>
+            <a class="btn-gold" href="#projects">Portfolio</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="wrap projects" aria-labelledby="projects-title">
+      <h3 id="projects-title" style="margin-bottom:12px">Projects</h3>
+      <p class="muted" style="margin-bottom:18px">Selected works — desktop apps, web systems, and graphic design pieces.</p>
+
+      <div class="projects-grid" id="projectsGrid">
+        <div class="proj" data-images='["Penaflorida_Activity 3.png"]' tabindex="0" aria-label="Sale Poster — open gallery">
+          <img src="Penaflorida_Activity 3.png" alt="Sale Poster" loading="lazy">
+          <div class="meta">
+            <h4 style="margin:0">Sale Poster</h4>
+            <p class="muted">Digital poster made in Photoshop focusing on color & hierarchy.</p>
+            <div style="margin-top:8px"><span class="tag">Photoshop</span><span class="tag">Branding</span></div>
+          </div>
+        </div>
+
+        <div class="proj" data-images='["494822859_1063611312333686_8694938837320913019_n.png","553818988_1380079026868155_7246020472581232030_n.png","557442834_826557699932625_24792491329846743_n.png","565499464_1274357157839476_6532923159125741722_n.png","565502243_1477993973671500_2045453659294166886_n.png","566045865_1319140623289549_6018599814930435851_n.png"]' tabindex="0" aria-label="Supermarket Management System — open gallery">
+          <img src="494822859_1063611312333686_8694938837320913019_n.png" alt="Supermarket App" loading="lazy">
+          <div class="meta">
+            <h4 style="margin:0">Supermarket Management System</h4>
+            <p class="muted">C# WinForms app for sales, inventory, and daily reports.</p>
+            <div style="margin-top:8px"><span class="tag">C#</span><span class="tag">SQL</span><span class="tag">WinForms</span></div>
+          </div>
+        </div>
+
+        <div class="proj" data-images='["Screenshot 2025-10-12 170411.png","Screenshot 2025-09-29 174701.png"]' tabindex="0" aria-label="DSSC Lost & Found — open gallery">
+          <img src="Screenshot 2025-10-12 170411.png" alt="DSSC Lost and Found" loading="lazy">
+          <div class="meta">
+            <h4 style="margin:0">On-Going DSSC Lost & Found System</h4>
+            <p class="muted">Web-based system for reporting and tracking lost items (PHP/MySQL).</p>
+            <div style="margin-top:8px"><span class="tag">PHP</span><span class="tag">MySQL</span><span class="tag">JS</span></div>
+          </div>
+        </div>
+
+        
+         <div class="proj" tabindex="0" aria-label="Penaflorida Website — open link">
+      <a href="https://kingvincentespacio.wixsite.com/penaflorida" target="_blank" rel="noopener">
+        <img src="image.png" alt="Penaflorida Website" loading="lazy">
+      </a>
+      <div class="meta">
+        <h4 style="margin:0">Team Kings</h4>
+        <p class="muted">A modern portfolio and business website built using Wix.</p>
+        <div style="margin-top:8px"><span class="tag">Wix</span><span class="tag">Web Design</span><span class="tag">Portfolio</span></div>
+        <div style="margin-top:10px">
+          <a class="btn-outline" href="https://kingvincentespacio.wixsite.com/penaflorida" target="_blank" rel="noopener">Visit Website</a>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ACTIVITIES -->
+    <section id="activities" class="wrap" aria-labelledby="activities-title">
+      <h3 id="activities-title">Activities</h3>
+      <p class="muted">Click an activity to test it in an iframe (local files or relative links).</p>
+
+      <div class="activities-grid" style="margin-top:12px">
+        <div class="activity" data-url="activity1.html" tabindex="0"><strong>Activity 1</strong><div class="muted">Card Hover Effects</div></div>
+        <div class="activity" data-url="activity2.html" tabindex="0"><strong>Activity 2</strong><div class="muted">Button Hover</div></div>
+        <div class="activity" data-url="activity3.html" tabindex="0"><strong>Activity 3</strong><div class="muted">Dark Mode</div></div>
+        <div class="activity" data-url="activity4.html" tabindex="0"><strong>Activity 4</strong><div class="muted">Change Text</div></div>
+        <div class="activity" data-url="activity5.html" tabindex="0"><strong>Activity 5</strong><div class="muted">Add / Highlight / Remove Items</div></div>
+      </div>
+
+      <!-- iframe modal -->
+      <div class="iframe-modal" id="activity-modal" aria-hidden="true">
+        <div class="iframe-inner" role="dialog" aria-label="Activity preview">
+          <div class="bar">
+            <div style="font-weight:700;padding-left:12px">Activity Preview</div>
+            <div style="display:flex;gap:10px;padding-right:12px">
+              <button id="activity-close" class="icon-btn" aria-label="Close preview">✕</button>
+            </div>
+          </div>
+          <iframe id="activity-frame" src="" title="Activity preview"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="wrap" aria-labelledby="contact-title">
+      <h3 id="contact-title">Contact</h3>
+      <p class="muted">If you’d like to collaborate or ask a question, send me a message below.</p>
+
+      <div class="card contact-card" style="margin-top:18px">
+        <!--
+          To make the form send real emails:
+          1) Create a Formspree form at https://formspree.io/
+          2) Replace data-action value below with the endpoint (e.g. https://formspree.io/f/abcdxyz)
+             OR replace form action="" with your backend endpoint.
+        -->
+        <form id="contactForm" action="#" method="post" data-action="https://mail.google.com/mail/u/0/#inbox" aria-label="Contact form">
+          <input id="cf-name" type="text" name="name" placeholder="Your name" required>
+          <input id="cf-email" type="email" name="email" placeholder="Your email" required>
+          <textarea id="cf-message" name="message" rows="6" placeholder="Your message" required></textarea>
+          <button class="btn-gold" type="submit">Send Message</button>
+          <div id="formStatus" role="status" aria-live="polite" style="display:none;margin-top:8px"></div>
+        </form>
+
+        <div style="padding:20px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;justify-content:center">
+          <div><strong>Connect</strong></div>
+          <div class="muted">kingvincentespacio18@gmail.com · +63 912 345 6789</div>
+          <div class="socials">
+            <a href="https://github.com/kingvincent090622" class="muted">GitHub</a> · <a href="https://www.facebook.com/kingvincentespacio06" class="muted">Facebook</a> · <a href="https://twitter.com/kingvincent090622" class="muted">Twitter</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="year"></span> Kingvincent Espacio — Designed with Elegant Balance
+  </footer>
+
+  <!-- IMAGE MODAL (gallery for projects & profile) -->
+  <div class="modal" id="imageModal" aria-hidden="true" role="dialog" aria-label="Image viewer">
+    <div class="box" role="document">
+      <img id="modalImage" src="" alt="Preview image" loading="eager">
+      <div class="controls" role="toolbar" aria-label="Image navigation">
+        <button id="prev" aria-label="Previous image">◀ Prev</button>
+        <div style="display:flex;gap:8px">
+          <button id="closeImage" aria-label="Close image viewer">Close</button>
+        </div>
+        <button id="next" aria-label="Next image">Next ▶</button>
+      </div>
+    </div>
+  </div>
+  <!-- FLOATING GAME BUTTON -->
+<a href="games.html" target="_blank" rel="noopener" 
+   class="game-float" aria-label="Play Aim Trainer">
+  <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 24 24">
+    <path d="M6 12H4a2 2 0 0 1-2-2v-2a8 8 0 0 1 16 0v2a2 2 0 0 1-2 2h-2l1.5 6a3 3 0 0 0 5.5 0L22 10a1 1 0 0 0-2 0l-1.5 8a1 1 0 0 1-2 0L15 10a4 4 0 0 0-8 0l-.5 2H6zM7 13v2h2v-2H7z"/>
+  </svg>
+</a>
+  
+
+  
+  <script src="stricpt.js" defer></script>
+
+</body>
+</html>

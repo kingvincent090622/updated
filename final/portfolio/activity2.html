@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile Card</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: rgb(236, 233, 233);
+      font-family: 'Courier New', Courier, monospace;
+      text-align: center;
+      margin: 0;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      max-width: 300px;
+      margin: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .card img {
+      width: 50%;
+      border-radius: 50%;
+      height: 120px;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: #555;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .hide {
+      display: none;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #45a049;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .darkmode {
+      background-color: black;
+      color: beige;
+      transition: background-color 0.3s, color 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="4k-gaming-background-bud9k5ffqi3r2ds9.jpg" alt="Profile photo" />
+    <h1>King Gwapo</h1>
+    <p>King Gwapo is a handsome king.</p>
+
+    <button id="btn-aboutme">About Me</button>
+
+    <div id="info" class="hide">
+      <p>I am a self-made programmer. My passion runs through my blood.</p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const btnAboutMe = document.getElementById("btn-aboutme");
+      const info = document.getElementById("info");
+
+      btnAboutMe.addEventListener("click", function() {
+        const isHidden = info.classList.contains("hide");
+
+        if (isHidden) {
+          info.classList.remove("hide");
+          btnAboutMe.textContent = "Show Less";
+        } else {
+          info.classList.add("hide");
+          btnAboutMe.textContent = "About Me";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

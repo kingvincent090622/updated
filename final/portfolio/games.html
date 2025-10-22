@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Aim Trainer – Mini Aim Lab</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#0f1724; --muted:#9aa3b2; --accent:#ffd166; --card:#0b1420;
+    --success:#4ade80; --danger:#ff6b6b;
+    font-family:Inter, system-ui, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#071021 0%, #081428 100%);color:#e6eef8}
+  .wrap{max-width:1100px;margin:28px auto;padding:18px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  h1{margin:0;font-size:1.1rem}
+  .controls{display:flex;gap:8px;align-items:center}
+  button, select, input{background:transparent;border:1px solid rgba(255,255,255,0.08);color:var(--muted);padding:8px 10px;border-radius:8px}
+  button:hover{border-color:rgba(255,255,255,0.14);cursor:pointer}
+  .panel{display:grid;grid-template-columns:320px 1fr;gap:18px;margin-top:18px}
+  .card{background:var(--panel);border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.03)}
+  .game-area{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.05));height:640px;display:flex;align-items:center;justify-content:center}
+  canvas{display:block;width:100%;height:100%}
+  .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+  .stat{background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;min-width:110px;text-align:center}
+  .small{font-size:0.85rem;color:var(--muted)}
+  .big{font-size:1.6rem;font-weight:700;color:var(--accent)}
+  label{display:block;font-size:0.85rem;color:var(--muted);margin:10px 0 6px}
+  input[type="range"]{width:100%}
+  .btn-row{display:flex;gap:8px;margin-top:12px}
+  .accent{background:linear-gradient(90deg,#ffd166,#ff9f1c);color:#081021;border:none}
+  .ghost{background:transparent;border:1px dashed rgba(255,255,255,0.06)}
+  footer{margin-top:14px;text-align:center;color:var(--muted);font-size:0.85rem}
+  .overlay-btn{position:absolute;left:12px;top:12px;background:rgba(2,6,23,0.6);padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04)}
+  .hit-feedback{position:absolute;right:12px;top:12px;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);color:var(--muted)}
+  .small-muted{font-size:0.8rem;color:var(--muted)}
+  .note{font-size:0.8rem;color:var(--muted);margin-top:8px}
+  @media (max-width:900px){
+    .panel{grid-template-columns:1fr;grid-auto-rows:auto}
+    .game-area{height:520px}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Mini Aim Trainer — Practice your aim</h1>
+        <div class="small-muted">Click targets, improve accuracy, and get faster.</div>
+      </div>
+      <div class="controls">
+        <button id="btnStart" class="accent">Start</button>
+        <button id="btnPause" class="ghost">Pause</button>
+        <button id="btnReset" class="ghost">Reset</button>
+        <div class="small-muted" style="margin-left:6px">Space = Pause</div>
+      </div>
+    </header>
+
+    <div class="panel">
+      <!-- settings -->
+      <div class="card" aria-label="Settings panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Settings</strong>
+          <div class="small-muted">Customize</div>
+        </div>
+
+        <label>Mode</label>
+        <select id="mode">
+          <option value="stationary">Stationary targets</option>
+          <option value="moving">Moving targets</option>
+          <option value="burst">Burst spawn</option>
+        </select>
+
+        <label>Target size (px)</label>
+        <input id="size" type="range" min="18" max="90" value="40">
+
+        <label>Spawn interval (ms)</label>
+        <input id="spawn" type="range" min="200" max="2000" step="50" value="900">
+
+        <label>Target speed (only for moving)</label>
+        <input id="speed" type="range" min="20" max="300" value="120">
+
+        <label>Run duration (sec, 0 = practice)</label>
+        <input id="duration" type="range" min="0" max="180" step="10" value="30">
+
+        <label><input id="soundToggle" type="checkbox" checked> Sound</label>
+        <label><input id="showCross" type="checkbox" checked> Show crosshair</label>
+
+        <div class="btn-row">
+          <button id="resetHigh" class="ghost">Reset Best</button>
+          <button id="exportData" class="ghost">Export Stats</button>
+        </div>
+
+        <div class="note">Tip: Use a screenshot of your real sensitivity / resolution for realistic training.</div>
+      </div>
+
+      <!-- game -->
+      <div>
+        <div class="card game-area" aria-label="Aim training area">
+          <canvas id="game"></canvas>
+          <div class="overlay-btn">Mode: <span id="modeLabel">Stationary</span></div>
+          <div class="hit-feedback" id="feedback">Ready</div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Run Stats</strong>
+            <div class="small-muted">Real-time</div>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="small">Score</div>
+              <div id="score" class="big">0</div>
+            </div>
+            <div class="stat">
+              <div class="small">Hits</div>
+              <div id="hits" class="big">0</div>
+            </div>
+            <div class="stat">
+              <div class="small">Misses</div>
+              <div id="misses" class="big">0</div>
+            </div>
+            <div class="stat">
+              <div class="small">Accuracy</div>
+              <div id="acc" class="big">0%</div>
+            </div>
+            <div class="stat">
+              <div class="small">Time</div>
+              <div id="timeLeft" class="big">00:00</div>
+            </div>
+            <div class="stat">
+              <div class="small">Best</div>
+              <div id="best" class="big">0</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button id="btnClear" class="ghost">Clear Targets</button>
+            <button id="btnPractice" class="ghost">Practice (0s)</button>
+            <div class="small-muted" style="margin-left:auto">R = reset</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Made with ❤️ — copy & extend. Sound and data are local to your browser.</footer>
+  </div>
+
+<script>
+(function(){
+  // Canvas & UI
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = canvas.clientWidth, h = canvas.clientHeight;
+  function resizeCanvas(){
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  // UI elements
+  const btnStart = document.getElementById('btnStart');
+  const btnPause = document.getElementById('btnPause');
+  const btnReset = document.getElementById('btnReset');
+  const btnClear = document.getElementById('btnClear');
+  const btnPractice = document.getElementById('btnPractice');
+  const resetHigh = document.getElementById('resetHigh');
+  const exportData = document.getElementById('exportData');
+
+  const modeSelect = document.getElementById('mode');
+  const sizeRange = document.getElementById('size');
+  const spawnRange = document.getElementById('spawn');
+  const speedRange = document.getElementById('speed');
+  const durationRange = document.getElementById('duration');
+  const soundToggle = document.getElementById('soundToggle');
+  const showCross = document.getElementById('showCross');
+
+  const scoreEl = document.getElementById('score');
+  const hitsEl = document.getElementById('hits');
+  const missesEl = document.getElementById('misses');
+  const accEl = document.getElementById('acc');
+  const timeLeftEl = document.getElementById('timeLeft');
+  const bestEl = document.getElementById('best');
+  const feedback = document.getElementById('feedback');
+  const modeLabel = document.getElementById('modeLabel');
+
+  // State
+  let running = false, paused = false;
+  let targets = [];
+  let lastSpawn = 0;
+  let spawnInterval = parseInt(spawnRange.value);
+  let targetSize = parseInt(sizeRange.value);
+  let targetSpeed = parseInt(speedRange.value);
+  let mode = modeSelect.value;
+  let score = 0, hits = 0, misses = 0;
+  let duration = parseInt(durationRange.value), timeLeft = duration;
+  let timerId = null;
+  let best = Number(localStorage.getItem('aim_best')||0);
+  bestEl.textContent = best;
+
+  // Sounds
+  const sounds = {
+    hit: new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA='), // tiny silent placeholder
+  };
+  function playSound(name){
+    if(!soundToggle.checked) return;
+    const s = sounds[name];
+    if(!s) return;
+    try { s.currentTime = 0; s.play(); } catch(e){}
+  }
+
+  // Helpers
+  function rand(min,max){ return Math.random()*(max-min)+min }
+  function now(){ return performance.now() }
+
+  // Target factory
+  function spawnTarget(burst=false){
+    const size = targetSize;
+    const x = rand(size/2, w - size/2);
+    const y = rand(size/2, h - size/2);
+    const t = { x, y, r: size/2, size, created: now(), vx:0, vy:0, life: Infinity };
+    if(mode === 'moving'){
+      const angle = rand(0, Math.PI*2);
+      t.vx = Math.cos(angle) * (targetSpeed/100) * (0.6 + Math.random()*0.8);
+      t.vy = Math.sin(angle) * (targetSpeed/100) * (0.6 + Math.random()*0.8);
+      t.life = 20000;
+    } else if(mode === 'burst'){
+      t.life = 6000;
+    }
+    // unique id
+    t.id = Math.random().toString(36).slice(2,9);
+    targets.push(t);
+  }
+
+  // input - clicks
+  canvas.addEventListener('pointerdown', (e)=>{
+    if(!running || paused) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left);
+    const my = (e.clientY - rect.top);
+    let hitAny = false;
+    // check front-to-back
+    for(let i = targets.length-1; i >=0; i--){
+      const t = targets[i];
+      const dx = mx - t.x, dy = my - t.y;
+      if(Math.hypot(dx,dy) <= t.r){
+        // hit
+        hits++;
+        score += Math.ceil(100 - t.r) + 50; // scoring: smaller = more points
+        feedback.textContent = 'Hit +'+Math.ceil(100 - t.r + 50);
+        playSound('hit');
+        // small hit animation: remove
+        targets.splice(i,1);
+        hitAny = true;
+        break;
+      }
+    }
+    if(!hitAny){
+      misses++;
+      score = Math.max(0, score - 8);
+      feedback.textContent = 'Miss';
+    }
+    updateStats();
+  });
+
+  // keyboard
+  window.addEventListener('keydown', e=>{
+    if(e.code === 'Space'){ e.preventDefault(); togglePause(); }
+    if(e.key === 'r' || e.key === 'R'){ resetRun(); }
+  });
+
+  // UI events
+  btnStart.addEventListener('click', startRun);
+  btnPause.addEventListener('click', togglePause);
+  btnReset.addEventListener('click', resetRun);
+  btnClear.addEventListener('click', ()=>targets=[]);
+  btnPractice.addEventListener('click', ()=>{
+    durationRange.value = 0; duration = 0; timeLeft = 0; timeLeftEl.textContent='∞';
+    updateModeLabel();
+  });
+
+  resetHigh.addEventListener('click', ()=>{ localStorage.removeItem('aim_best'); best = 0; bestEl.textContent = 0; });
+  exportData.addEventListener('click', ()=> {
+    const data = {score,hits,misses,accuracy:calcAcc(),duration};
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'aim-stats.json'; a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  modeSelect.addEventListener('change', ()=>{ mode = modeSelect.value; updateModeLabel(); });
+  sizeRange.addEventListener('input', ()=> targetSize = parseInt(sizeRange.value));
+  spawnRange.addEventListener('input', ()=> spawnInterval = parseInt(spawnRange.value));
+  speedRange.addEventListener('input', ()=> targetSpeed = parseInt(speedRange.value));
+  durationRange.addEventListener('input', ()=> { duration = parseInt(durationRange.value); timeLeft = duration; });
+  soundToggle.addEventListener('change', ()=>{});
+  showCross.addEventListener('change', ()=>{});
+
+  function updateModeLabel(){ modeLabel.textContent = mode.charAt(0).toUpperCase()+mode.slice(1); }
+  updateModeLabel();
+
+  // Stats
+  function calcAcc(){ const total = hits + misses; return total === 0 ? 0 : Math.round((hits/total)*100); }
+  function updateStats(){
+    scoreEl.textContent = score;
+    hitsEl.textContent = hits;
+    missesEl.textContent = misses;
+    accEl.textContent = calcAcc() + '%';
+    bestEl.textContent = best;
+    if(duration === 0) timeLeftEl.textContent = '∞';
+  }
+
+  // run control
+  function startRun(){
+    if(running){ return; }
+    running = true; paused = false;
+    btnStart.disabled = true; btnPause.disabled = false;
+    hits = 0; misses = 0; score = 0;
+    timeLeft = duration;
+    lastSpawn = now();
+    targets = [];
+    updateStats();
+    feedback.textContent = 'Go!';
+    loop();
+    if(duration > 0){
+      timerId = setInterval(()=>{
+        if(!paused){
+          timeLeft -= 1;
+          if(timeLeft <= 0){ endRun(); }
+          timeLeftEl.textContent = formatTime(timeLeft);
+        }
+      }, 1000);
+      timeLeftEl.textContent = formatTime(timeLeft);
+    } else {
+      timeLeftEl.textContent = '∞';
+    }
+  }
+
+  function togglePause(){
+    if(!running) return;
+    paused = !paused;
+    btnPause.textContent = paused ? 'Resume' : 'Pause';
+    feedback.textContent = paused ? 'Paused' : 'Resumed';
+  }
+
+  function resetRun(){
+    running = false; paused = false;
+    btnStart.disabled = false; btnPause.disabled = false;
+    targets = []; score = 0; hits = 0; misses = 0;
+    timeLeft = duration;
+    if(timerId) clearInterval(timerId);
+    updateStats();
+    feedback.textContent = 'Reset';
+  }
+
+  function endRun(){
+    running = false;
+    if(timerId) clearInterval(timerId);
+    feedback.textContent = 'Run finished';
+    btnStart.disabled = false;
+    // save best
+    if(score > best){ best = score; localStorage.setItem('aim_best', best); bestEl.textContent = best; }
+  }
+
+  function formatTime(t){
+    if(t<=0) return '00:00';
+    const mm = Math.floor(t/60); const ss = t % 60;
+    return String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+  }
+
+  // main loop
+  let lastFrame = now();
+  function loop(){
+    if(!running) return;
+    requestAnimationFrame(loop);
+    const t = now(); const dt = t - lastFrame; lastFrame = t;
+    if(paused) return;
+    // spawn logic
+    if(mode === 'burst'){
+      if(t - lastSpawn > spawnInterval){
+        // burst of 3
+        for(let i=0;i<3;i++) spawnTarget(true);
+        lastSpawn = t;
+      }
+    } else {
+      if(t - lastSpawn > spawnInterval){
+        spawnTarget();
+        lastSpawn = t;
+      }
+    }
+    // update targets
+    for(let i = targets.length-1; i>=0; i--){
+      const trg = targets[i];
+      if(mode === 'moving'){
+        trg.x += trg.vx * (dt/16);
+        trg.y += trg.vy * (dt/16);
+        // bounce
+        if(trg.x - trg.r < 0){ trg.x = trg.r; trg.vx *= -1; }
+        if(trg.x + trg.r > w){ trg.x = w - trg.r; trg.vx *= -1; }
+        if(trg.y - trg.r < 0){ trg.y = trg.r; trg.vy *= -1; }
+        if(trg.y + trg.r > h){ trg.y = h - trg.r; trg.vy *= -1; }
+      }
+      // lifetime removal
+      if(trg.life !== Infinity && t - trg.created > trg.life) targets.splice(i,1);
+    }
+
+    // draw
+    drawScene();
+  }
+
+  function drawScene(){
+    // clear
+    ctx.clearRect(0,0,w,h);
+
+    // background subtle grid
+    ctx.save();
+    ctx.globalAlpha = 0.06;
+    ctx.fillStyle = '#ffffff';
+    for(let gx=0; gx<w; gx+=40){
+      ctx.fillRect(gx,0,1,h);
+    }
+    for(let gy=0; gy<h; gy+=40){
+      ctx.fillRect(0,gy,w,1);
+    }
+    ctx.restore();
+
+    // draw targets
+    for(const t of targets){
+      // outer ring
+      ctx.save();
+      ctx.beginPath();
+      const grad = ctx.createRadialGradient(t.x, t.y, t.r*0.1, t.x, t.y, t.r);
+      grad.addColorStop(0, 'rgba(255,209,102,0.95)');
+      grad.addColorStop(0.6, 'rgba(255,157,38,0.65)');
+      grad.addColorStop(1, 'rgba(255,120,20,0.15)');
+      ctx.fillStyle = grad;
+      ctx.shadowColor = 'rgba(255,160,40,0.18)';
+      ctx.shadowBlur = 20;
+      ctx.arc(t.x, t.y, t.r, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+
+      // inner circle
+      ctx.save();
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.arc(t.x, t.y, Math.max(4, t.r*0.28), 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // crosshair
+    if(showCross.checked){
+      const rect = canvas.getBoundingClientRect();
+      canvas.style.cursor = 'none';
+      // draw custom crosshair at mouse position if exists
+      if(lastPointer && lastPointer.x != null){
+        const x = lastPointer.x, y = lastPointer.y;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x-18,y); ctx.lineTo(x-6,y);
+        ctx.moveTo(x+6,y); ctx.lineTo(x+18,y);
+        ctx.moveTo(x,y-18); ctx.lineTo(x,y-6);
+        ctx.moveTo(x,y+6); ctx.lineTo(x,y+18);
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      canvas.style.cursor = 'crosshair';
+    }
+    // HUD: small hint of active targets
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.fillRect(12, h-40, 160, 30);
+    ctx.fillStyle = '#fff';
+    ctx.font = '12px Inter, Arial';
+    ctx.fillText(`Targets: ${targets.length}`, 20, h-20);
+    ctx.restore();
+  }
+
+  // pointer tracker for custom crosshair
+  let lastPointer = {x: null, y: null};
+  canvas.addEventListener('pointermove', e=>{
+    const rect = canvas.getBoundingClientRect();
+    lastPointer.x = (e.clientX - rect.left);
+    lastPointer.y = (e.clientY - rect.top);
+  });
+
+  // initial draw
+  drawScene();
+
+  // expose small API to add a visible live card (open link on click)
+  // we'll also add click-to-open functionality for the "live" website integration example:
+  // Not used in core but for your portfolio: window.open('https://kingvincentespacio.wixsite.com/penaflorida','_blank')
+
+  // persist UI changes on close
+  window.addEventListener('beforeunload', ()=> {
+    localStorage.setItem('aim_settings', JSON.stringify({
+      size: sizeRange.value, spawn: spawnRange.value, speed: speedRange.value,
+      duration: durationRange.value, mode: modeSelect.value, sound: soundToggle.checked, cross: showCross.checked
+    }));
+  });
+
+  // restore settings
+  (function restore(){
+    try{
+      const s = JSON.parse(localStorage.getItem('aim_settings')||'{}');
+      if(s.size) sizeRange.value = s.size, targetSize = parseInt(s.size);
+      if(s.spawn) spawnRange.value = s.spawn, spawnInterval = parseInt(s.spawn);
+      if(s.speed) speedRange.value = s.speed, targetSpeed = parseInt(s.speed);
+      if(s.duration) durationRange.value = s.duration, duration = parseInt(s.duration), timeLeft = duration;
+      if(s.mode) modeSelect.value = s.mode, mode = s.mode;
+      if(typeof s.sound !== 'undefined') soundToggle.checked = s.sound;
+      if(typeof s.cross !== 'undefined') showCross.checked = s.cross;
+      updateModeLabel();
+      updateStats();
+    }catch(e){}
+  })();
+
+})();
+</script>
+</body>
+</html>
